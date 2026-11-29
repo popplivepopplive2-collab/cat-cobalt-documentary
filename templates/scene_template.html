@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1920px; height: 1080px; overflow: hidden;
+    background: #0d47a1;
+    font-family: 'Georgia', 'Times New Roman', serif;
+  }
+  .stage {
+    position: relative; width: 1920px; height: 1080px; overflow: hidden;
+    background: #0d47a1; perspective: 1800px;
+  }
+  .layer { position: absolute; inset: 0; opacity: 0; overflow: hidden; will-change: opacity, transform; }
+  .layer img { width: 100%; height: 100%; object-fit: cover; display: block; will-change: transform; }
+
+  /* Blueprint Scan-Wipe */
+  .bp-scan-layer { position: absolute; inset: 0; filter: grayscale(100%) contrast(1.45) brightness(0.88); background-size: cover; background-position: center; }
+  .bp-scan-tint { position: absolute; inset: 0; background: rgba(13, 71, 161, 0.78); mix-blend-mode: multiply; }
+
+  /* Flush Targeted Circle Zoom Mask */
+  .dim-veil { position: absolute; inset: 0; background: rgba(8, 30, 78, 0.56); opacity: 0; pointer-events: none; }
+  .zoom-wrap {
+    position: absolute; width: 340px; height: 340px; border-radius: 50%; overflow: hidden;
+    transform: translate(-50%, -50%); box-shadow: 0 22px 55px rgba(0, 8, 30, 0.65); opacity: 0; pointer-events: none;
+  }
+  .zoom-wrap img { position: absolute; width: 1920px; height: 1080px; max-width: none; object-fit: cover; }
+  .zoom-svg-ring { position: absolute; width: 356px; height: 356px; transform: translate(-50%, -50%) rotate(-90deg); pointer-events: none; opacity: 0; }
+
+  /* Frosted-Spine 3D Binder Card */
+  .binder-card { position: absolute; width: 820px; height: 880px; display: flex; transform-style: preserve-3d; }
+  .binder-spine { width: 78px; height: 100%; background: rgba(255,255,255,0.24); border: 3px solid rgba(255,255,255,0.85); border-right: none; backdrop-filter: blur(6px); }
+  .binder-body { flex: 1; height: 100%; position: relative; transform-style: preserve-3d; }
+  .binder-face { position: absolute; inset: 0; backface-visibility: hidden; border: 3px solid #fff; padding: 36px; background: rgba(13,66,152,0.95); }
+  .binder-parchment { position: absolute; inset: 0; backface-visibility: hidden; border: 3px solid #fff; padding: 48px 46px; background: linear-gradient(90deg, #d7ccb8 0%, #f3ebd8 14%, #f5eedc 88%, #e2d8c3 100%); color: #211a14; }
+
+  /* Typewriter Text Style */
+  .type-caption {
+    position: absolute; left: 75px; bottom: 68px;
+    color: #ffffff; font-size: 44px; letter-spacing: 0.6px;
+    text-shadow: 0 4px 18px rgba(0,0,0,0.9), 0 2px 6px rgba(0,0,0,0.95);
+  }
+  .cursor { display: inline-block; width: 3px; height: 0.9em; background: #fff; margin-left: 4px; vertical-align: -0.1em; }
+  .vignette { position: absolute; inset: 0; background: radial-gradient(circle at center, transparent 60%, rgba(4,12,32,0.48) 100%); pointer-events: none; }
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <!-- Populate shot layers per script timeline -->
+  <div class="vignette"></div>
+</div>
+<script>
+  // Core deterministic helpers
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const prog = (t, t0, t1) => clamp((t - t0) / (t1 - t0), 0, 1);
+  const easeOut = p => 1 - Math.pow(1 - p, 3);
+  const easeInOut = p => p < 0.5 ? 4*p*p*p : 1 - Math.pow(-2*p + 2, 3)/2;
+
+  // Typewriter text helper (deterministic for frame-by-frame capture)
+  function typeText(el, fullStr, p, showCursor = true) {
+    if (!el) return;
+    if (p <= 0) { el.innerHTML = ''; el.style.opacity = 0; return; }
+    el.style.opacity = 1;
+    const count = Math.floor(fullStr.length * clamp(p, 0, 1));
+    const txt = fullStr.slice(0, count);
+    el.innerHTML = txt + (showCursor && p < 0.99 ? '<span class="cursor"></span>' : '');
+  }
+
+  // Helper to configure a flush circle zoom mask at exact pixel (px, py)
+  function setZoomFocus(imgEl, wrapEl, ringEl, px, py, scale = 1.85) {
+    wrapEl.style.left = px + 'px';
+    wrapEl.style.top = py + 'px';
+    ringEl.style.left = px + 'px';
+    ringEl.style.top = py + 'px';
+    imgEl.style.left = '170px';
+    imgEl.style.top = '170px';
+    imgEl.style.transformOrigin = '0 0';
+    imgEl.style.transform = `scale(${scale}) translate(${-px}px, ${-py}px)`;
+  }
+
+  window.seekTo = function(t) {
+    // Implement word-synced shot choreography here
+  };
+  window.seekTo(0);
+</script>
+</body>
+</html>
